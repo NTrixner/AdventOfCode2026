@@ -6,7 +6,8 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class Day1_DustyShed {
@@ -14,38 +15,34 @@ public class Day1_DustyShed {
     public static final String INPUT_FILE_PATH = "src/main/resources/dustyShed1.txt";
 
     static void main() throws IOException {
-        HashMap<Integer, Integer> items = countIntLines();
+        HashMap<Integer, Long> items = countIntLines();
 
-        Stream<Map.Entry<Integer, Integer>> maxVals = findFirstVals(items, 3, true);
-        multiplyKeys(maxVals).ifPresent(e -> System.out.println(e.getKey()));
+        Stream<Map.Entry<Integer, Long>> maxVals = findFirstVals(items, 3, true);
+        multiplyKeys(maxVals).ifPresent(System.out::println);
 
-        Stream<Map.Entry<Integer, Integer>> minVals = findFirstVals(items, 3, false);
-        multiplyKeys(minVals).ifPresent(e -> System.out.println(e.getKey()));
+        Stream<Map.Entry<Integer, Long>> minVals = findFirstVals(items, 3, false);
+        multiplyKeys(minVals).ifPresent(System.out::println);
     }
 
-    private static Optional<Map.Entry<Integer, Integer>> multiplyKeys(Stream<Map.Entry<Integer, Integer>> vals) {
-        return vals.reduce((entry1, entry2) -> Map.entry(entry1.getKey() * entry2.getKey(), 0));
+    private static OptionalLong multiplyKeys(Stream<Map.Entry<Integer, Long>> vals) {
+        return vals.mapToLong(Map.Entry::getKey)
+                .reduce((left, right) -> left * right);
     }
 
-    private static <T extends Comparable<T>> Stream<Map.Entry<T, T>> findFirstVals(HashMap<T, T> items, int limit, boolean reverse) {
-        Comparator<T> comp = reverse ? Comparator.reverseOrder() : Comparator.naturalOrder();
+    private static Stream<Map.Entry<Integer, Long>> findFirstVals(HashMap<Integer, Long> items, int limit, boolean reverse) {
+        Comparator<Long> comp = reverse ? Comparator.reverseOrder() : Comparator.naturalOrder();
         return items.entrySet()
                 .stream()
                 .sorted(Map.Entry.comparingByValue(comp))
                 .limit(limit);
     }
 
-    private static HashMap<Integer, Integer> countIntLines() throws IOException {
-        HashMap<Integer, Integer> items = new HashMap<>();
+    private static HashMap<Integer, Long> countIntLines() throws IOException {
         try (Stream<String> lines = Files.lines(Path.of(INPUT_FILE_PATH))) {
-            lines.forEach(line -> {
-                Integer item = Integer.parseInt(line.trim());
-                if (!items.containsKey(item))
-                    items.put(item, 0);
-                items.put(item, items.get(item) + 1);
-            });
+            return lines.map(String::trim)
+                    .map(Integer::parseInt)
+                    .collect(Collectors.groupingBy(number -> number, HashMap::new, Collectors.counting()));
 
         }
-        return items;
     }
 }
