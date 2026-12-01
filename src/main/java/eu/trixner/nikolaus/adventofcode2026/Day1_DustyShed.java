@@ -10,6 +10,9 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 public class Day1_DustyShed {
+
+    public static final String INPUT_FILE_PATH = "src/main/resources/dustyShed1.txt";
+
     static void main() throws IOException {
         HashMap<Integer, Integer> items = countIntLines();
 
@@ -34,7 +37,7 @@ public class Day1_DustyShed {
 
     private static HashMap<Integer, Integer> countIntLines() throws IOException {
         HashMap<Integer, Integer> items = new HashMap<>();
-        try (Stream<String> lines = Files.lines(Path.of("src/main/resources/dustyShed1.txt"))) {
+        try (Stream<String> lines = Files.lines(Path.of(INPUT_FILE_PATH))) {
             lines.forEach(line -> {
                 Integer item = Integer.parseInt(line.trim());
                 if (!items.containsKey(item))
