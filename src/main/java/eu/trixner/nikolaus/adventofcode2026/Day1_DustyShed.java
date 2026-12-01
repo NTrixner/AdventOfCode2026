@@ -35,15 +35,12 @@ public class Day1_DustyShed {
     private static HashMap<Integer, Integer> countIntLines() throws IOException {
         HashMap<Integer, Integer> items = new HashMap<>();
         try (Stream<String> lines = Files.lines(Path.of("src/main/resources/dustyShed1.txt"))) {
-            lines
-                    .forEach(line -> {
-                        Integer item = Integer.parseInt(line.trim());
-                        if (items.containsKey(item)) {
-                            items.put(item, items.get(item) + 1);
-                        } else {
-                            items.put(item, 1);
-                        }
-                    });
+            lines.forEach(line -> {
+                Integer item = Integer.parseInt(line.trim());
+                if (!items.containsKey(item))
+                    items.put(item, 0);
+                items.put(item, items.get(item) + 1);
+            });
 
         }
         return items;
