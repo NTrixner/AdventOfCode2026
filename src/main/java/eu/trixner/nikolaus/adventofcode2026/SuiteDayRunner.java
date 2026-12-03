@@ -2,7 +2,7 @@ package eu.trixner.nikolaus.adventofcode2026;
 
 public class SuiteDayRunner
 {
-    private static final int CURRENT_DAY = 2;
+    private static final int CURRENT_DAY = 3;
 
     static void main()
     {
@@ -13,7 +13,9 @@ public class SuiteDayRunner
 
         Runnable day = Suite.DAYS.get(CURRENT_DAY - 1);
         System.out.println("# Running day " + CURRENT_DAY + "...");
+        long millis = System.currentTimeMillis();
         day.run();
+        System.out.println("Took " + (System.currentTimeMillis() - millis) + "ms");
     }
 
     private SuiteDayRunner() {
