@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 public class Day1_DustyShed implements Runnable
 {
-    public static final String INPUT_FILE_PATH = "src/main/resources/dustyShed1.txt";
+    public static final String INPUT_FILE_PATH = "src/main/resources/dustyShed.txt";
 
     @Override
     public void run()
