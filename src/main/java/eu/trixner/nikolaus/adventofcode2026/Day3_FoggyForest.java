@@ -56,21 +56,15 @@ public class Day3_FoggyForest implements Runnable
                 int dy = b.y() - a.y();
 
                 // rotate (dx,dy) by +90: (-dy, dx)
-                int c1x = a.x() - dy;
-                int c1y = a.y() + dx;
-                int d1x = b.x() - dy;
-                int d1y = b.y() + dx;
-                if (hasTree(hasTree, c1x, c1y) && hasTree(hasTree, d1x, d1y))
+                if (hasTree(hasTree, a.x() - dy, a.y() + dx)
+                    && hasTree(hasTree, b.x() - dy, b.y() + dx))
                 {
                     count++;
                 }
 
                 // rotate by -90: (dy, -dx)
-                int c2x = a.x() + dy;
-                int c2y = a.y() - dx;
-                int d2x = b.x() + dy;
-                int d2y = b.y() - dx;
-                if (hasTree(hasTree, c2x, c2y) && hasTree(hasTree, d2x, d2y))
+                if (hasTree(hasTree, a.x() + dy, a.y() - dx)
+                    && hasTree(hasTree, b.x() + dy, b.y() - dx))
                 {
                     count++;
                 }
