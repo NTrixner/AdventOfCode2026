@@ -4,10 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 
 public class Day3_FoggyForest implements Runnable
 {
@@ -20,21 +17,24 @@ public class Day3_FoggyForest implements Runnable
         {
             String s = Files.readString(Path.of(INPUT_FILE_PATH));
             char[][] matrix = Utils.toMatrix(s);
-            Set<Point> trees = new HashSet<>();
+            List<Point> trees = new ArrayList<>();
+            boolean[][] hasTree = new boolean[matrix.length][];
 
             for (int x = 0; x < matrix.length; x++)
             {
+                hasTree[x] = new boolean[matrix[x].length];
                 for (int y = 0; y < matrix[x].length; y++)
                 {
                     if (matrix[x][y] == '#')
                     {
                         trees.add(new Point(x, y));
+                        hasTree[x][y] = true;
                     }
                 }
             }
 
-            System.out.println(countAlignedSquares(trees));
-            System.out.println(countAllSquares(trees));
+            System.out.println(countAlignedSquares(trees, hasTree));
+            System.out.println(countAllSquares(trees, hasTree));
         }
         catch (IOException e)
         {
@@ -42,9 +42,8 @@ public class Day3_FoggyForest implements Runnable
         }
     }
 
-    private static long countAllSquares(Set<Point> trees)
+    private static long countAllSquares(List<Point> points, boolean[][] hasTree)
     {
-        List<Point> points = new ArrayList<>(trees);
         long count = 0;
 
         for (int i = 0; i < points.size(); i++)
@@ -57,17 +56,21 @@ public class Day3_FoggyForest implements Runnable
                 int dy = b.y() - a.y();
 
                 // rotate (dx,dy) by +90: (-dy, dx)
-                Point c1 = new Point(a.x() - dy, a.y() + dx);
-                Point d1 = new Point(b.x() - dy, b.y() + dx);
-                if (trees.contains(c1) && trees.contains(d1))
+                int c1x = a.x() - dy;
+                int c1y = a.y() + dx;
+                int d1x = b.x() - dy;
+                int d1y = b.y() + dx;
+                if (hasTree(hasTree, c1x, c1y) && hasTree(hasTree, d1x, d1y))
                 {
                     count++;
                 }
 
                 // rotate by -90: (dy, -dx)
-                Point c2 = new Point(a.x() + dy, a.y() - dx);
-                Point d2 = new Point(b.x() + dy, b.y() - dx);
-                if (trees.contains(c2) && trees.contains(d2))
+                int c2x = a.x() + dy;
+                int c2y = a.y() - dx;
+                int d2x = b.x() + dy;
+                int d2y = b.y() - dx;
+                if (hasTree(hasTree, c2x, c2y) && hasTree(hasTree, d2x, d2y))
                 {
                     count++;
                 }
@@ -78,9 +81,8 @@ public class Day3_FoggyForest implements Runnable
         return count / 4;
     }
 
-    private static long countAlignedSquares(Set<Point> trees)
+    private static long countAlignedSquares(List<Point> points, boolean[][] hasTree)
     {
-        List<Point> points = new ArrayList<>(trees);
         long count = 0;
 
         for (int i = 0; i < points.size(); i++)
@@ -101,16 +103,12 @@ public class Day3_FoggyForest implements Runnable
                 int sideLength = rightX - leftX;
 
                 // Check both directions; each square is found twice (top + bottom edge).
-                Point upLeft = new Point(leftX, y - sideLength);
-                Point upRight = new Point(rightX, y - sideLength);
-                if (trees.contains(upLeft) && trees.contains(upRight))
+                if (hasTree(hasTree, leftX, y - sideLength) && hasTree(hasTree, rightX, y - sideLength))
                 {
                     count++;
                 }
 
-                Point downLeft = new Point(leftX, y + sideLength);
-                Point downRight = new Point(rightX, y + sideLength);
-                if (trees.contains(downLeft) && trees.contains(downRight))
+                if (hasTree(hasTree, leftX, y + sideLength) && hasTree(hasTree, rightX, y + sideLength))
                 {
                     count++;
                 }
@@ -122,21 +120,14 @@ public class Day3_FoggyForest implements Runnable
 
     private record Point(int x, int y)
     {
-        @Override
-        public boolean equals(Object o)
-        {
-            if (o == null || getClass() != o.getClass())
-            {
-                return false;
-            }
-            Point point = (Point) o;
-            return x == point.x && y == point.y;
-        }
+    }
 
-        @Override
-        public int hashCode()
-        {
-            return 31 * x + y;
-        }
+    private static boolean hasTree(boolean[][] hasTree, int x, int y)
+    {
+        return x >= 0
+            && x < hasTree.length
+            && y >= 0
+            && y < hasTree[x].length
+            && hasTree[x][y];
     }
 }
