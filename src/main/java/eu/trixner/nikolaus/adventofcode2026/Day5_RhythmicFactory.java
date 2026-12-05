@@ -25,8 +25,7 @@ public class Day5_RhythmicFactory implements Runnable {
         try {
             String line = Files.readString(Path.of(INPUT_FILE_PATH));
             List<IntUnaryOperator> operations = parseCommands(line);
-            List<List<IntUnaryOperator>> upTo3Ops = Utils.getOrderedSetsUpToSize3(operations);
-            part1(upTo3Ops);
+            part1(Utils.getOrderedSetsUpToSize3(operations));
             part2(operations);
         } catch (IOException e) {
             throw new RuntimeException(e);
