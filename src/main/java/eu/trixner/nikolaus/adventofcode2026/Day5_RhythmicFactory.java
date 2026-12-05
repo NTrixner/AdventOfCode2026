@@ -16,7 +16,7 @@ public class Day5_RhythmicFactory implements Runnable {
 
     // Combined pattern with named capturing groups
     private static final Pattern TAG_PATTERN = Pattern.compile(
-            "\\[(?:(?<append>\\d+)|\\*(?<mult>\\d+)|/(?<div>\\d+)|(?<repA>\\d+)->(?<repB>\\d+)|(?<oct>oct)|(?<bksp>bksp))\\]"
+            "\\[(?:(?<append>\\d+)|\\*(?<mult>\\d+)|/(?<div>\\d+)|(?<repA>\\d+)->(?<repB>\\d+)|(?<oct>oct)|(?<bksp>bksp))]"
     );
     public static final int MAX_SIZE = 9999;
 
