@@ -49,7 +49,7 @@ public class Day5_RhythmicFactory implements Runnable {
             for (IntUnaryOperator operation : operations) {
                 int next = operation.applyAsInt(current);
 
-                if (next <= MAX_SIZE && !visited[next] && steps[current] + 1 <= maxSteps) {
+                if (next <= MAX_SIZE && !visited[next] && steps[current] < maxSteps) {
                     visited[next] = true;
                     steps[next] = steps[current] + 1;
                     queue.addLast(next);
