@@ -25,16 +25,17 @@ public class Day5_RhythmicFactory implements Runnable {
         try {
             String line = Files.readString(Path.of(INPUT_FILE_PATH));
             List<IntUnaryOperator> operations = parseCommands(line);
-            part1(Utils.getOrderedSetsUpToSize3(operations));
-            part2(operations);
+            findUniqueNumbers(operations, 3);
+            findUniqueNumbers(operations, Integer.MAX_VALUE);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
     //append results, not operations
-    private void part2(List<IntUnaryOperator> operations) {
+    private void findUniqueNumbers(List<IntUnaryOperator> operations, int maxSteps) {
         boolean[] visited = new boolean[MAX_SIZE + 1];
+        int[] steps = new int[MAX_SIZE + 1];
         ArrayDeque<Integer> queue = new ArrayDeque<>();
 
         visited[0] = true;
@@ -48,27 +49,14 @@ public class Day5_RhythmicFactory implements Runnable {
             for (IntUnaryOperator operation : operations) {
                 int next = operation.applyAsInt(current);
 
-                if (next <= MAX_SIZE && !visited[next]) {
+                if (next <= MAX_SIZE && !visited[next] && steps[current] + 1 <= maxSteps) {
                     visited[next] = true;
+                    steps[next] = steps[current] + 1;
                     queue.addLast(next);
                 }
             }
         }
 
-        System.out.println(sum);
-    }
-
-    private void part1(List<List<IntUnaryOperator>> upTo3Ops) {
-        int sum = upTo3Ops.stream()
-                .mapToInt(a -> {
-                    int current = 0;
-                    for (IntUnaryOperator op : a) {
-                        current = op.applyAsInt(current);
-                    }
-                    return current;
-                })
-                .distinct()
-                .sum();
         System.out.println(sum);
     }
 
