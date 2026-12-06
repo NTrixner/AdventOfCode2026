@@ -8,7 +8,8 @@ public final class Suite {
             new Day2_FulminatingFarmland(),
             new Day3_FoggyForest(),
             new Day4_PerilousPier(),
-            new Day5_RhythmicFactory()
+            new Day5_RhythmicFactory(),
+            new Day6_ObscureAirfield()
     );
 
     private Suite() {
