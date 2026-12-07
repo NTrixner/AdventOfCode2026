@@ -90,7 +90,7 @@ public final class LinearEquationSolver {
     
     public record PointEquation(int[] indices, double[] coefficients, Point rhs) {}
 
-    public static <T> Map<String, Point> solvePoints(
+    public static <T> Map<String, Point> solvePointEquations(
             T source,
             Function<T, List<String>> collectVariableNames,
             BiFunction<T, Map<String, Integer>, List<PointEquation>> buildLinearEquations
@@ -118,6 +118,28 @@ public final class LinearEquationSolver {
         }
         return solved;
     }
+
+    public static <T> Map<String, Double> solveEquations(
+            T source,
+            Function<T, List<String>> collectVariableNames,
+            BiFunction<T, Map<String, Integer>, List<Equation>> buildLinearEquations
+    ) {
+        List<String> variableNames = collectVariableNames.apply(source);
+        Map<String, Integer> indexByName = new HashMap<>();
+        for (int i = 0; i < variableNames.size(); i++) {
+            indexByName.put(variableNames.get(i), i);
+        }
+
+        List<Equation> equations = buildLinearEquations.apply(source, indexByName);
+
+        Map<String, Double> solved = new HashMap<>();
+        double[] solution = solve(variableNames.size(), equations);
+        for (int i = 0; i < variableNames.size(); i++) {
+            solved.put(variableNames.get(i), solution[i]);
+        }
+        return solved;
+    }
+
 
     private LinearEquationSolver() {
         //Empty private constructor

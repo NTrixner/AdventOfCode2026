@@ -3,6 +3,7 @@ package eu.trixner.nikolaus.adventofcode2026.days;
 import eu.trixner.nikolaus.adventofcode2026.utils.LinearEquationSolver;
 import eu.trixner.nikolaus.adventofcode2026.utils.LinearEquationSolver.PointEquation;
 import eu.trixner.nikolaus.adventofcode2026.utils.Point;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -65,82 +66,84 @@ public class Day7_LavaFlows implements Runnable {
     }
 
     private void solveWithLinearSystem(HashMap<String, List<String>> statements, HashMap<String, Point> resolvedPoints) {
-        Function<HashMap<String, List<String>>, List<String>> collectVariableNames = source -> {
-            Set<String> names = new HashSet<>();
+        resolvedPoints.putAll(
+                LinearEquationSolver.solvePointEquations(
+                        //Source
+                        statements,
+                        //Variable Names
+                        source -> {
+                            Set<String> names = new HashSet<>();
 
-            for (Map.Entry<String, List<String>> entry : source.entrySet()) {
-                names.add(entry.getKey());
-                for (String statement : entry.getValue()) {
-                    if (statement.startsWith("at")) {
-                        continue;
-                    }
-                    if (statement.contains("from")) {
-                        names.add(statement.split("from")[1].trim());
-                    } else if (statement.startsWith("between")) {
-                        String[] parts = statement.substring(7).split("and");
-                        names.add(parts[0].trim());
-                        names.add(parts[1].trim());
-                    }
-                }
-            }
-
-            return names.stream().sorted().toList();
-        };
-
-        BiFunction<HashMap<String, List<String>>, Map<String, Integer>, List<PointEquation>> buildLinearEquations =
-                (source, indices) -> {
-                    List<PointEquation> equations = new ArrayList<>();
-
-                    for (Map.Entry<String, List<String>> entry : source.entrySet()) {
-                        String definedKey = entry.getKey();
-                        int definedIndex = indices.get(definedKey);
-
-                        for (String statement : entry.getValue()) {
-                            if (statement.startsWith("at")) {
-                                Point point = getAt(statement);
-                                equations.add(new PointEquation(
-                                        new int[] {definedIndex},
-                                        new double[] {1d},
-                                        point
-                                ));
-                                continue;
+                            for (Map.Entry<String, List<String>> entry : source.entrySet()) {
+                                names.add(entry.getKey());
+                                for (String statement : entry.getValue()) {
+                                    if (statement.startsWith("at")) {
+                                        continue;
+                                    }
+                                    if (statement.contains("from")) {
+                                        names.add(statement.split("from")[1].trim());
+                                    } else if (statement.startsWith("between")) {
+                                        String[] parts = statement.substring(7).split("and");
+                                        names.add(parts[0].trim());
+                                        names.add(parts[1].trim());
+                                    }
+                                }
                             }
 
-                            if (statement.contains("from")) {
-                                String[] parts = statement.split("from");
-                                String[] offsets = parts[0].trim().split(",");
-                                int dx = Integer.parseInt(offsets[0].trim());
-                                int dy = Integer.parseInt(offsets[1].trim());
-                                int otherIndex = indices.get(parts[1].trim());
+                            return names.stream().sorted().toList();
+                        },
+                        //Equations
+                        (source, indices) -> {
+                            List<PointEquation> equations = new ArrayList<>();
 
-                                equations.add(new PointEquation(
-                                        new int[] {definedIndex, otherIndex},
-                                        new double[] {1d, -1d},
-                                        new Point(dx, dy)
-                                ));
-                                continue;
+                            for (Map.Entry<String, List<String>> entry : source.entrySet()) {
+                                String definedKey = entry.getKey();
+                                int resultIndex = indices.get(definedKey);
+
+                                for (String statement : entry.getValue()) {
+                                    if (statement.startsWith("at")) {
+                                        Point point = getAt(statement);
+                                        equations.add(new PointEquation(
+                                                new int[]{resultIndex},
+                                                new double[]{1d},
+                                                point
+                                        ));
+                                        continue;
+                                    }
+
+                                    if (statement.contains("from")) {
+                                        String[] parts = statement.split("from");
+                                        String[] offsets = parts[0].trim().split(",");
+                                        int dx = Integer.parseInt(offsets[0].trim());
+                                        int dy = Integer.parseInt(offsets[1].trim());
+                                        int otherIndex = indices.get(parts[1].trim());
+
+                                        equations.add(new PointEquation(
+                                                new int[]{resultIndex, otherIndex},
+                                                new double[]{1d, -1d},
+                                                new Point(dx, dy)
+                                        ));
+                                        continue;
+                                    }
+
+                                    if (statement.startsWith("between")) {
+                                        String[] parts = statement.substring(7).split("and");
+                                        int firstIndex = indices.get(parts[0].trim());
+                                        int secondIndex = indices.get(parts[1].trim());
+
+                                        equations.add(new PointEquation(
+                                                new int[]{resultIndex, firstIndex, secondIndex},
+                                                new double[]{2d, -1d, -1d},
+                                                new Point(0, 0)
+                                        ));
+                                        continue;
+                                    }
+
+                                    throw new IllegalStateException("Unknown statement for " + definedKey + ": " + statement);
+                                }
                             }
-
-                            if (statement.startsWith("between")) {
-                                String[] parts = statement.substring(7).split("and");
-                                int firstIndex = indices.get(parts[0].trim());
-                                int secondIndex = indices.get(parts[1].trim());
-
-                                equations.add(new PointEquation(
-                                        new int[] {definedIndex, firstIndex, secondIndex},
-                                        new double[] {2d, -1d, -1d},
-                                        new Point(0, 0)
-                                ));
-                                continue;
-                            }
-
-                            throw new IllegalStateException("Unknown statement for " + definedKey + ": " + statement);
-                        }
-                    }
-                    return equations;
-                };
-
-        resolvedPoints.putAll(LinearEquationSolver.solvePoints(statements, collectVariableNames, buildLinearEquations));
+                            return equations;
+                        }));
     }
 
 }
