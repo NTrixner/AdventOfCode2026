@@ -1,5 +1,6 @@
-package eu.trixner.nikolaus.adventofcode2026;
+package eu.trixner.nikolaus.adventofcode2026.days;
 
+import eu.trixner.nikolaus.adventofcode2026.utils.Point;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
@@ -181,7 +182,7 @@ public class Day6_ObscureAirfield implements Runnable {
                             .toList();
 
                     if (valid.size() == 1) {
-                        placeLight(light, valid.getFirst());
+                        placeLight(light, valid.get(0));
                         progress = true;
                     }
                 }
@@ -265,12 +266,5 @@ public class Day6_ObscureAirfield implements Runnable {
         public int[] connections;
         public int[] distances;
         public Point coordinates;
-    }
-    
-    public record Point(int x, int y){
-        @Override
-        public String toString() {
-            return x + "," + y;
-        }
     }
 }

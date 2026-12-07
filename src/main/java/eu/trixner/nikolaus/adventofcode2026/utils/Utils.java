@@ -1,4 +1,4 @@
-package eu.trixner.nikolaus.adventofcode2026;
+package eu.trixner.nikolaus.adventofcode2026.utils;
 
 public class Utils {
 

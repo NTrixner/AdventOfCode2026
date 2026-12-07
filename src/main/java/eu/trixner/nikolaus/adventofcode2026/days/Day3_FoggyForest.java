@@ -1,5 +1,7 @@
-package eu.trixner.nikolaus.adventofcode2026;
+package eu.trixner.nikolaus.adventofcode2026.days;
 
+import eu.trixner.nikolaus.adventofcode2026.utils.Point;
+import eu.trixner.nikolaus.adventofcode2026.utils.Utils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -110,10 +112,6 @@ public class Day3_FoggyForest implements Runnable
         }
         // Every square is found twice (top + bottom edge).
         return count / 2;
-    }
-
-    private record Point(int x, int y)
-    {
     }
 
     private static boolean hasTree(boolean[][] hasTree, int x, int y)
