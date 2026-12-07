@@ -9,7 +9,8 @@ public final class Suite {
             new Day3_FoggyForest(),
             new Day4_PerilousPier(),
             new Day5_RhythmicFactory(),
-            new Day6_ObscureAirfield()
+            new Day6_ObscureAirfield(),
+            new Day7_LavaFlows()
     );
 
     private Suite() {
