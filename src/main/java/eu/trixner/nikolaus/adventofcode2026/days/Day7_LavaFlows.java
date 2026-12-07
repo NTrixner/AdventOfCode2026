@@ -2,7 +2,6 @@ package eu.trixner.nikolaus.adventofcode2026.days;
 
 import eu.trixner.nikolaus.adventofcode2026.utils.LinearEquationSolver;
 import eu.trixner.nikolaus.adventofcode2026.utils.LinearEquationSolver.PointEquation;
-import eu.trixner.nikolaus.adventofcode2026.utils.LinearEquationSolver.Equation;
 import eu.trixner.nikolaus.adventofcode2026.utils.Point;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -88,12 +87,6 @@ public class Day7_LavaFlows implements Runnable {
             return names.stream().sorted().toList();
         };
 
-        List<String> variableNames = collectVariableNames.apply(statements);
-        Map<String, Integer> indexByName = new HashMap<>();
-        for (int i = 0; i < variableNames.size(); i++) {
-            indexByName.put(variableNames.get(i), i);
-        }
-
         BiFunction<HashMap<String, List<String>>, Map<String, Integer>, List<PointEquation>> buildLinearEquations =
                 (source, indices) -> {
                     List<PointEquation> equations = new ArrayList<>();
@@ -147,22 +140,7 @@ public class Day7_LavaFlows implements Runnable {
                     return equations;
                 };
 
-        List<PointEquation> equations = buildLinearEquations.apply(statements, indexByName);
-        List<Equation> xEquations = equations.stream()
-                .map(eq -> new Equation(eq.indices(), eq.coefficients(), eq.rhs().x()))
-                .toList();
-        List<Equation> yEquations = equations.stream()
-                .map(eq -> new Equation(eq.indices(), eq.coefficients(), eq.rhs().y()))
-                .toList();
-
-        double[] xSolution = LinearEquationSolver.solve(variableNames.size(), xEquations);
-        double[] ySolution = LinearEquationSolver.solve(variableNames.size(), yEquations);
-
-        for (int i = 0; i < variableNames.size(); i++) {
-            int x = (int) Math.round(xSolution[i]);
-            int y = (int) Math.round(ySolution[i]);
-            resolvedPoints.put(variableNames.get(i), new Point(x, y));
-        }
+        resolvedPoints.putAll(LinearEquationSolver.solvePoints(statements, collectVariableNames, buildLinearEquations));
     }
 
 }

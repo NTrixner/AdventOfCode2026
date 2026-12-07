@@ -1,6 +1,10 @@
 package eu.trixner.nikolaus.adventofcode2026.utils;
 
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 public final class LinearEquationSolver {
     private static final double EPSILON = 1e-9;
@@ -11,10 +15,10 @@ public final class LinearEquationSolver {
 
         for (int row = 0; row < rows; row++) {
             Equation equation = equations.get(row);
-            for (int i = 0; i < equation.indices.length; i++) {
-                matrix[row][equation.indices[i]] = equation.coefficients[i];
+            for (int i = 0; i < equation.indices().length; i++) {
+                matrix[row][equation.indices()[i]] = equation.coefficients()[i];
             }
-            matrix[row][variableCount] = equation.rhs;
+            matrix[row][variableCount] = equation.rhs();
         }
 
         int pivotRow = 0;
@@ -85,6 +89,35 @@ public final class LinearEquationSolver {
     public record Equation(int[] indices, double[] coefficients, double rhs) {}
     
     public record PointEquation(int[] indices, double[] coefficients, Point rhs) {}
+
+    public static <T> Map<String, Point> solvePoints(
+            T source,
+            Function<T, List<String>> collectVariableNames,
+            BiFunction<T, Map<String, Integer>, List<PointEquation>> buildLinearEquations
+    ) {
+        List<String> variableNames = collectVariableNames.apply(source);
+        Map<String, Integer> indexByName = new HashMap<>();
+        for (int i = 0; i < variableNames.size(); i++) {
+            indexByName.put(variableNames.get(i), i);
+        }
+
+        List<PointEquation> equations = buildLinearEquations.apply(source, indexByName);
+        List<Equation> xEquations = equations.stream()
+                .map(eq -> new Equation(eq.indices(), eq.coefficients(), eq.rhs().x()))
+                .toList();
+        List<Equation> yEquations = equations.stream()
+                .map(eq -> new Equation(eq.indices(), eq.coefficients(), eq.rhs().y()))
+                .toList();
+
+        double[] xSolution = solve(variableNames.size(), xEquations);
+        double[] ySolution = solve(variableNames.size(), yEquations);
+
+        Map<String, Point> solved = new HashMap<>();
+        for (int i = 0; i < variableNames.size(); i++) {
+            solved.put(variableNames.get(i), new Point((int) Math.round(xSolution[i]), (int) Math.round(ySolution[i])));
+        }
+        return solved;
+    }
 
     private LinearEquationSolver() {
         //Empty private constructor
