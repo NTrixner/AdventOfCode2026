@@ -1,5 +1,7 @@
 package eu.trixner.nikolaus.adventofcode2026.utils;
 
+import java.math.BigInteger;
+
 public class Utils {
 
     public static char[][] toMatrix(String input) {
@@ -21,6 +23,14 @@ public class Utils {
         }
 
         return result;
+    }
+
+    public static long sum0ToN(long n) {
+        // return ((n+1) * n) / 2;
+        return BigInteger.valueOf(n)
+                .multiply(BigInteger.valueOf(n + 1))
+                .divide(BigInteger.valueOf(2))
+                .longValueExact();
     }
 
     private Utils() {
