@@ -1,7 +1,6 @@
 package eu.trixner.nikolaus.adventofcode2026.days;
 
 import java.io.IOException;
-import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
