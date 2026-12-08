@@ -38,7 +38,7 @@ public class Day8_WordPass implements Runnable{
         while (index >= seed.length()) {
             long offset = index - seed.length();
             long low = 0;
-            // sqrt(2 * Long.MAX_VALUE) is approximately
+            // sqrt(2 * Long.MAX_VALUE) + 1 is
             // 4_294_967_296, just a usable upper bound
             long high = 4_294_967_296L;
             // Binary search largest low such that
