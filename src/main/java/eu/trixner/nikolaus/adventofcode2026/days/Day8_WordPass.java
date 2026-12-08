@@ -39,9 +39,11 @@ public class Day8_WordPass implements Runnable{
         while (index >= seed.length()) {
             long offset = index - seed.length();
             long low = 0;
-            //sqrt(Long.MAX_VALUE) is approximately 4_294_967_296
+            // sqrt(2 * Long.MAX_VALUE) is approximately
+            // 4_294_967_296, just a usable upper bound
             long high = 4_294_967_296L;
-            //Binary search largest low such that sum0ToN(low) <= offset
+            // Binary search largest low such that
+            // sum0ToN(low) <= offset
             while (low + 1 < high) {
                 long mid = low + (high - low) / 2;
                 if (sum0ToN(mid) <= offset) {
@@ -51,8 +53,8 @@ public class Day8_WordPass implements Runnable{
                 }
             }
 
-            // Find the index in already appended characters after reversal,
-            // if applicable
+            // Find the index in seed or already appended
+            // characters after reversal, if applicable
             index = 2 * low - (offset - sum0ToN(low));
         }
         return seed.charAt((int) index);
