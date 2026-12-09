@@ -13,7 +13,8 @@ public final class Suite {
             new Day5_RhythmicFactory(),
             new Day6_ObscureAirfield(),
             new Day7_LavaFlows(),
-            new Day8_WordPass()
+            new Day8_WordPass(),
+            new Day9_PeacefulParlor()
     );
 
     private Suite() {
