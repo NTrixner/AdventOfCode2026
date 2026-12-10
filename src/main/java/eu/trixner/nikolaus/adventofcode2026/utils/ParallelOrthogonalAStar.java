@@ -16,6 +16,12 @@ public class ParallelOrthogonalAStar
     private final List<Point> end;
     private final char wallChar;
 
+    private int[][] ids;
+    private int cellCount;
+    private int[] moves;
+    private int[][] distances;
+    private int[] initial;
+
     public ParallelOrthogonalAStar(char[][] grid, List<Point> start, List<Point> end, char wallChar)
     {
         this.grid = grid;
@@ -35,42 +41,10 @@ public class ParallelOrthogonalAStar
      */
     public String solve()
     {
-        int[][] ids = new int[grid.length][];
-        int cellCount = 0;
-        for (int x = 0; x < grid.length; x++)
-        {
-            ids[x] = new int[grid[x].length];
-            Arrays.fill(ids[x], -1);
-            for (int y = 0; y < grid[x].length; y++)
-            {
-                if (grid[x][y] != wallChar)
-                {
-                    ids[x][y] = cellCount++;
-                }
-            }
-        }
-        int[] moves = new int[4 * cellCount];
-        for (int x = 0; x < grid.length; x++)
-        {
-            for (int y = 0; y < grid[x].length; y++)
-            {
-                int cell = ids[x][y];
-                if (cell < 0)
-                {
-                    continue;
-                }
-                for (int direction = 0; direction < 4; direction++)
-                {
-                    int nx = x + DX[direction];
-                    int ny = y + DY[direction];
-                    int next = inBounds(nx, ny) ? ids[nx][ny] : -1;
-                    moves[4 * cell + direction] = next >= 0 ? next : cell;
-                }
-            }
-        }
+        getIdsAndMoves();
 
-        int[][] distances = new int[start.size()][];
-        int[] initial = new int[start.size()];
+        distances = new int[start.size()][];
+        initial = new int[start.size()];
         for (int agent = 0; agent < start.size(); agent++)
         {
             Point from = start.get(agent);
@@ -130,6 +104,43 @@ public class ParallelOrthogonalAStar
             }
         }
         return "";
+    }
+
+    private void getIdsAndMoves()
+    {
+        ids = new int[grid.length][];
+        cellCount = 0;
+        for (int x = 0; x < grid.length; x++)
+        {
+            ids[x] = new int[grid[x].length];
+            Arrays.fill(ids[x], -1);
+            for (int y = 0; y < grid[x].length; y++)
+            {
+                if (grid[x][y] != wallChar)
+                {
+                    ids[x][y] = cellCount++;
+                }
+            }
+        }
+        moves = new int[4 * cellCount];
+        for (int x = 0; x < grid.length; x++)
+        {
+            for (int y = 0; y < grid[x].length; y++)
+            {
+                int cell = ids[x][y];
+                if (cell < 0)
+                {
+                    continue;
+                }
+                for (int direction = 0; direction < 4; direction++)
+                {
+                    int nx = x + DX[direction];
+                    int ny = y + DY[direction];
+                    int next = inBounds(nx, ny) ? ids[nx][ny] : -1;
+                    moves[4 * cell + direction] = next >= 0 ? next : cell;
+                }
+            }
+        }
     }
 
     private boolean inBounds(int x, int y)
