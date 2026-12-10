@@ -72,4 +72,67 @@ public class Utils
         }
         return points;
     }
+
+    public static List<Point> findAll(char[][] board, List<Point> subset, char c)
+    {
+        List<Point> points = new ArrayList<>();
+        for(Point p : subset){
+            if(board[p.x()][p.y()] == c){
+                points.add(p);
+            }
+        }
+        return points;
+    }
+
+    /**
+     * Finds orthogonally connected groups of any of the given characters.
+     * Coordinates follow matrix[x][y]; the matrix is not modified.
+     */
+    public static List<List<Point>> findBlobs(char[][] matrix, char[] inBlobChars)
+    {
+        boolean[] included = new boolean[Character.MAX_VALUE + 1];
+        for (char c : inBlobChars)
+        {
+            included[c] = true;
+        }
+        boolean[][] visited = new boolean[matrix.length][];
+        for (int x = 0; x < matrix.length; x++)
+        {
+            visited[x] = new boolean[matrix[x].length];
+        }
+
+        List<List<Point>> blobs = new ArrayList<>();
+        int[] dx = {0, 1, 0, -1};
+        int[] dy = {-1, 0, 1, 0};
+        for (int x = 0; x < matrix.length; x++)
+        {
+            for (int y = 0; y < matrix[x].length; y++)
+            {
+                if (visited[x][y] || !included[matrix[x][y]])
+                {
+                    continue;
+                }
+                List<Point> blob = new ArrayList<>();
+                blob.add(new Point(x, y));
+                visited[x][y] = true;
+                for (int i = 0; i < blob.size(); i++)
+                {
+                    Point point = blob.get(i);
+                    for (int direction = 0; direction < 4; direction++)
+                    {
+                        int nx = point.x() + dx[direction];
+                        int ny = point.y() + dy[direction];
+                        if (nx >= 0 && nx < matrix.length && ny >= 0 && ny < matrix[nx].length
+                            && !visited[nx][ny] && included[matrix[nx][ny]])
+                        {
+                            visited[nx][ny] = true;
+                            blob.add(new Point(nx, ny));
+                        }
+                    }
+                }
+                blobs.add(blob);
+            }
+        }
+        return blobs;
+    }
 }
