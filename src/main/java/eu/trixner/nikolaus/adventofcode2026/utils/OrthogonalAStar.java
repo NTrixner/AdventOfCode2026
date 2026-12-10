@@ -32,7 +32,7 @@ public class OrthogonalAStar
      */
     public String solve()
     {
-        if (!inBounds(start.x(), start.y()) || !inBounds(end.x(), end.y()))
+        if (!Utils.inBounds(grid, start.x(), start.y()) || !Utils.inBounds(grid, end.x(), end.y()))
         {
             throw new IllegalArgumentException("Start and end must be inside the grid");
         }
@@ -79,7 +79,7 @@ public class OrthogonalAStar
                 int nx = x + DX[direction];
                 int ny = y + DY[direction];
                 int distance = current.distance() + 1;
-                if (inBounds(nx, ny) && grid[nx][ny] != wallChar && distance < distances[nx][ny])
+                if (Utils.inBounds(grid, nx, ny) && grid[nx][ny] != wallChar && distance < distances[nx][ny])
                 {
                     distances[nx][ny] = distance;
                     previous[nx][ny] = direction;
@@ -88,11 +88,6 @@ public class OrthogonalAStar
             }
         }
         return "";
-    }
-
-    private boolean inBounds(int x, int y)
-    {
-        return x >= 0 && x < grid.length && y >= 0 && y < grid[x].length;
     }
 
     private long heuristic(int x, int y)

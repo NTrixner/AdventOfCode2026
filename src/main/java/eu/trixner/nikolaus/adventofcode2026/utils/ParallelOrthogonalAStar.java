@@ -136,16 +136,11 @@ public class ParallelOrthogonalAStar
                 {
                     int nx = x + DX[direction];
                     int ny = y + DY[direction];
-                    int next = inBounds(nx, ny) ? ids[nx][ny] : -1;
+                    int next = Utils.inBounds(grid, nx, ny) ? ids[nx][ny] : -1;
                     moves[4 * cell + direction] = next >= 0 ? next : cell;
                 }
             }
         }
-    }
-
-    private boolean inBounds(int x, int y)
-    {
-        return x >= 0 && x < grid.length && y >= 0 && y < grid[x].length;
     }
 
     private int[] distancesTo(int goal, int[] moves)

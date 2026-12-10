@@ -84,6 +84,11 @@ public class Utils
         return points;
     }
 
+    public static boolean inBounds(char[][] matrix, int x, int y)
+    {
+        return x >= 0 && x < matrix.length && y >= 0 && y < matrix[x].length;
+    }
+
     /**
      * Finds orthogonally connected groups of any of the given characters.
      * Coordinates follow matrix[x][y]; the matrix is not modified.
