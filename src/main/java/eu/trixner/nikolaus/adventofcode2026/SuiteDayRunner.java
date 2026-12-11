@@ -2,7 +2,7 @@ package eu.trixner.nikolaus.adventofcode2026;
 
 public class SuiteDayRunner
 {
-    private static final int CURRENT_DAY = 10;
+    private static final int CURRENT_DAY = 11;
 
     static void main()
     {
