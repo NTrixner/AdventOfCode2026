@@ -15,7 +15,7 @@ public class Day11_SprawlingWarehouse implements Runnable
     private static final String INPUT_FILE_PATH = "src/main/resources/sprawlingWarehouse.txt";
 
     private static final HashMap<String, Long> REGS = new HashMap<>();
-    private static final Pattern REVERSIBLE_ASSIGNMENT = Pattern.compile(
+    private static final Pattern ASSIGNMENT_PATTERN = Pattern.compile(
         "acc = (acc|-?\\d+) ([+-]) (acc|-?\\d+)(?: if acc (<=|>=|==|!=|<|>) (-?\\d+))?");
 
     @Override
@@ -47,7 +47,7 @@ public class Day11_SprawlingWarehouse implements Runnable
         //Traverse through the instructions in reverse order, calculating the possible values for acc at each step.
         for (int i = lines.size() - 1; i >= 0; i--)
         {
-            Matcher assignment = REVERSIBLE_ASSIGNMENT.matcher(lines.get(i));
+            Matcher assignment = ASSIGNMENT_PATTERN.matcher(lines.get(i));
             if (!assignment.matches()
                 || assignment.group(1).equals("acc") == assignment.group(3).equals("acc"))
             {
@@ -176,78 +176,30 @@ public class Day11_SprawlingWarehouse implements Runnable
         REGS.put("acc", initialAcc);
         for (String line : lines)
         {
-            String[] assignment = line.split(" = ");
-            String target = assignment[0];
-            String expression = assignment[1];
-            if (expression.contains("if"))
+            Matcher assignment = ASSIGNMENT_PATTERN.matcher(line);
+            String condition = assignment.group(4);
+            if (condition != null)
             {
-                String[] parts = expression.split(" if ");
-                String valuePart = parts[0];
-                String conditionPart = parts[1];
-
-                if (evaluateCondition(conditionPart))
+                long acc = REGS.get("acc");
+                long threshold = Long.parseLong(assignment.group(5));
+                boolean applies = switch (condition)
                 {
-                    REGS.put(target, calculate(valuePart));
+                    case "<" -> acc < threshold;
+                    case ">" -> acc > threshold;
+                    case "<=" -> acc <= threshold;
+                    case ">=" -> acc >= threshold;
+                    case "==" -> acc == threshold;
+                    case "!=" -> acc != threshold;
+                    default -> throw new IllegalArgumentException("Unknown comparison: " + condition);
+                };
+                if (!applies)
+                {
+                    continue;
                 }
             }
-            else
-            {
-                REGS.put(target, calculate(expression));
-            }
-        }
-
-    }
-
-    private boolean evaluateCondition(String conditionPart)
-    {
-        if (conditionPart.contains(" < "))
-        {
-            String[] parts = conditionPart.split(" < ");
-            return getValue().applyAsLong(parts[0]) < getValue().applyAsLong(parts[1]);
-        }
-        else if (conditionPart.contains(" > "))
-        {
-            String[] parts = conditionPart.split(" > ");
-            return getValue().applyAsLong(parts[0]) > getValue().applyAsLong(parts[1]);
-        }
-        else if (conditionPart.contains("<="))
-        {
-            String[] parts = conditionPart.split(" <= ");
-            return getValue().applyAsLong(parts[0]) <= getValue().applyAsLong(parts[1]);
-        }
-        else if (conditionPart.contains(">="))
-        {
-            String[] parts = conditionPart.split(" >= ");
-            return getValue().applyAsLong(parts[0]) >= getValue().applyAsLong(parts[1]);
-        }
-        else if (conditionPart.contains("=="))
-        {
-            String[] parts = conditionPart.split(" == ");
-            return getValue().applyAsLong(parts[0]) == getValue().applyAsLong(parts[1]);
-        }
-        else if (conditionPart.contains("!="))
-        {
-            String[] parts = conditionPart.split(" != ");
-            return getValue().applyAsLong(parts[0]) != getValue().applyAsLong(parts[1]);
-        }
-        return false;
-    }
-
-    private long calculate(String valuePart)
-    {
-        if (valuePart.contains("+"))
-        {
-            String[] parts = valuePart.split(" \\+ ");
-            return getValue().applyAsLong(parts[0]) + getValue().applyAsLong(parts[1]);
-        }
-        else if (valuePart.contains("-"))
-        {
-            String[] parts = valuePart.split(" - ");
-            return getValue().applyAsLong(parts[0]) - getValue().applyAsLong(parts[1]);
-        }
-        else
-        {
-            return getValue().applyAsLong(valuePart);
+            long left = getValue().applyAsLong(assignment.group(1));
+            long right = getValue().applyAsLong(assignment.group(3));
+            REGS.put("acc", assignment.group(2).equals("+") ? left + right : left - right);
         }
     }
 
