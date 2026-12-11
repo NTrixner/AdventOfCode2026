@@ -177,6 +177,7 @@ public class Day11_SprawlingWarehouse implements Runnable
         for (String line : lines)
         {
             Matcher assignment = ASSIGNMENT_PATTERN.matcher(line);
+            assignment.matches();
             String condition = assignment.group(4);
             if (condition != null)
             {
