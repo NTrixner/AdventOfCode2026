@@ -22,44 +22,49 @@ public class Day12_UnfathomableWorkshop implements Runnable{
     public void run() {
         try {
             List<String> lines = Files.readAllLines(Path.of(INPUT_FILE_PATH));
-            char RoomName = 0;
-            List<String> roomLines = new ArrayList<>();
-            char[][] recursive = null;
-            char[][] mundane = null;
-            HashMap<Character, Room> rooms = new HashMap<>();
-            for(String line : lines) {
-                if(line.contains("Room")) {
-                    if(RoomName != 0) {
-                        rooms.put(RoomName, new Room(RoomName, recursive, mundane));
-                        roomLines.clear();
-                        recursive = null;
-                        mundane = null;
-                    }
-                    RoomName = line.charAt(line.indexOf('"') + 1);
-                } else if(line.isEmpty()) {
-                    if(recursive == null && !roomLines.isEmpty()) {
-                        recursive = Utils.toMatrix(String.join("\n", roomLines));
-                        roomLines.clear();
-                    } else if(mundane == null && !roomLines.isEmpty()) {
-                        mundane = Utils.toMatrix(String.join("\n", roomLines));
-                        roomLines.clear();
-                    }
-                } else {
-                    roomLines.add(line);
-                }
-            }
-            if(mundane == null && !roomLines.isEmpty()) {
-                mundane = Utils.toMatrix(String.join("\n", roomLines));
-            }
-            if(RoomName != 0) {
-                rooms.put(RoomName, new Room(RoomName, recursive, mundane));
-            }
+            HashMap<Character, Room> rooms = readRooms(lines);
 
             System.out.println(shortestLeftRightPathSolveRecursion(rooms,  'T', 9));
 
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static HashMap<Character, Room> readRooms(List<String> lines) {
+        char RoomName = 0;
+        List<String> roomLines = new ArrayList<>();
+        char[][] recursive = null;
+        char[][] mundane = null;
+        HashMap<Character, Room> rooms = new HashMap<>();
+        for(String line : lines) {
+            if(line.contains("Room")) {
+                if(RoomName != 0) {
+                    rooms.put(RoomName, new Room(RoomName, recursive, mundane));
+                    roomLines.clear();
+                    recursive = null;
+                    mundane = null;
+                }
+                RoomName = line.charAt(line.indexOf('"') + 1);
+            } else if(line.isEmpty()) {
+                if(recursive == null && !roomLines.isEmpty()) {
+                    recursive = Utils.toMatrix(String.join("\n", roomLines));
+                    roomLines.clear();
+                } else if(mundane == null && !roomLines.isEmpty()) {
+                    mundane = Utils.toMatrix(String.join("\n", roomLines));
+                    roomLines.clear();
+                }
+            } else {
+                roomLines.add(line);
+            }
+        }
+        if(mundane == null && !roomLines.isEmpty()) {
+            mundane = Utils.toMatrix(String.join("\n", roomLines));
+        }
+        if(RoomName != 0) {
+            rooms.put(RoomName, new Room(RoomName, recursive, mundane));
+        }
+        return rooms;
     }
 
     private long shortestLeftRightPathSolveRecursion(HashMap<Character, Room> rooms, char topLevelRoom, int recursionLevels) {
