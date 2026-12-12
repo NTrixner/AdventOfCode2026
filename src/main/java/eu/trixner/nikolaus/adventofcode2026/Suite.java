@@ -17,7 +17,8 @@ public final class Suite
         new Day8_WordPass(),
         new Day9_PeacefulParlor(),
         new Day10_IcyExpanse(),
-        new Day11_SprawlingWarehouse()
+        new Day11_SprawlingWarehouse(),
+        new Day12_UnfathomableWorkshop()
     );
 
     private Suite()
